@@ -21,32 +21,37 @@ def calculate_beam_deflection(F: float, L: float, E: float, I: float) -> float:
 
 
 def test_calculate_beam_deflection():
-    """Test con valori noti: calcola e verifica."""
-    # Valori di test
-    F = 1000.0      # N
-    L = 2.0          # m
-    E = 200e9        # Pa (acciaio)
-    I = 8.356e-6     # m^4 (es. HEA 200)
-
+    """Test con valori che danno risultato esatto verificabile a mano."""
+    # Caso 1: risultato esatto = 2.0
+    # Scelgo F=6, L=2, E=8, I=1 → δ = 6·2³/(3·8·1) = 48/24 = 2.0 (esatto)
+    F, L, E, I = 6.0, 2.0, 8.0, 1.0
     delta = calculate_beam_deflection(F, L, E, I)
-
-    # Valore atteso: 1000 * 8 / (3 * 200e9 * 8.356e-6) = 8000 / 5013600 = 0.00159569 m
-    expected = 1.596e-3  # circa 1.596 mm
-    tolerance = 1e-5
+    expected = 2.0
 
     print("=" * 50)
     print("  Trave a sbalzo - carico concentrato all'estremità")
     print("=" * 50)
     print(f"  Forza (F)         : {F:>.1f} N")
     print(f"  Lunghezza (L)     : {L:>.1f} m")
-    print(f"  Modulo di Young   : {E:>.3e} Pa")
-    print(f"  Momento d'inerzia : {I:>.3e} m^4")
+    print(f"  Modulo di Young   : {E:>.1f} Pa")
+    print(f"  Momento d'inerzia : {I:>.1f} m^4")
     print("-" * 50)
     print(f"  Freccia massima   : {delta:.6f} m = {delta * 1000:.3f} mm")
     print("-" * 50)
 
-    assert abs(delta - expected) < tolerance, f"Errore: atteso {expected:.6f}, ottenuto {delta:.6f}"
-    print(f"  [OK] Valore corrispondente (atteso ~= {expected*1000:.3f} mm)")
+    assert abs(delta - expected) < 1e-12, f"Errore: atteso {expected}, ottenuto {delta}"
+    print(f"  [OK] delta = {delta:.6f} == {expected:.6f} (controllo a mano: 6*8/(3*8*1) = 2.0)")
+    print("=" * 50)
+
+    # Caso 2: risultato esatto = 1.0
+    # Scelgo F=3, L=1, E=1, I=1 -> delta = 3*1^3/(3*1*1) = 3/3 = 1.0 (esatto)
+    F2, L2, E2, I2 = 3.0, 1.0, 1.0, 1.0
+    delta2 = calculate_beam_deflection(F2, L2, E2, I2)
+    expected2 = 1.0
+
+    print("  Test 2 (risultato esatto): delta = 3*1^3/(3*1*1) = 1.0")
+    assert abs(delta2 - expected2) < 1e-12, f"Errore: atteso {expected2}, ottenuto {delta2}"
+    print(f"  [OK] delta = {delta2:.6f} == {expected2:.6f}")
     print("=" * 50)
 
     # Test validazione input negativo
